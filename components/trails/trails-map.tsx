@@ -7,6 +7,7 @@ import { Map } from "@/components/ui/map";
 import { MapControls } from "@/components/ui/map-controls";
 import { Marker } from "@/components/ui/marker-popup";
 import { RouteLine } from "@/components/ui/route-line";
+import { ferryStretches } from "@/components/ui/route-steps";
 import { boundsOf, type LngLat } from "@/lib/geo";
 import type { GpxTrack } from "@/lib/gpx";
 import { API_KEY, GATEWAY } from "@/lib/kit/config";
@@ -118,7 +119,15 @@ export function TrailsMap({ trails, selected, file, fileActive, origin, route, o
           : null}
         {file ? file.lines.map((line, i) => <RouteLine key={`file-${focusKey}-${i}`} id={`gpx-line-${i}`} coordinates={line} active={fileActive} />) : null}
         {file && file.waypoints.length ? <GeoJSONLayer id="gpx-waypoints" data={waypoints} fillPaint={false} linePaint={false} /> : null}
-        {route ? <RouteLine id="road-route" coordinates={route.geometry.coordinates as LngLat[]} active={false} /> : null}
+        {/* BC trailheads can sit behind a car ferry: the crossing is drawn dashed. */}
+        {route ? (
+          <RouteLine
+            id="road-route"
+            coordinates={route.geometry.coordinates as LngLat[]}
+            active={false}
+            dashed={ferryStretches(route.steps).map((stretch) => stretch.range)}
+          />
+        ) : null}
         {selected && !(fileActive && file) ? (
           <Marker
             key={selected.id}

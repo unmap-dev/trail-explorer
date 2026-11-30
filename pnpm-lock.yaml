@@ -12,20 +12,20 @@ importers:
         specifier: ^1.6.0
         version: 1.6.0(@types/react@19.2.17)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
       '@unmap/elevation':
-        specifier: 0.37.2
-        version: 0.37.2
+        specifier: 0.39.0
+        version: 0.39.0
       '@unmap/geocoding':
-        specifier: 0.37.2
-        version: 0.37.2
+        specifier: 0.39.0
+        version: 0.39.0
       '@unmap/maps':
-        specifier: 0.37.2
-        version: 0.37.2(maplibre-gl@6.13.0)
+        specifier: 0.39.0
+        version: 0.39.0(maplibre-gl@6.13.0)
       '@unmap/routing':
-        specifier: 0.37.2
-        version: 0.37.2
+        specifier: 0.39.0
+        version: 0.39.0
       '@unmap/sdk':
-        specifier: 0.37.2
-        version: 0.37.2
+        specifier: 0.39.0
+        version: 0.39.0
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -1385,17 +1385,17 @@ packages:
     resolution: {integrity: sha512-4g3BLxfdTMy8iZG0MaBkadnlRrCJ74cQiFbyEVMrkwIoqdyaXXQM22cotDvrl4x28wgIZ9rEJRoM+mmhSJpJ1g==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
-  '@unmap/core@0.37.2':
-    resolution: {integrity: sha512-Ou1gZuptzIfKhjdVh29vuZdUS5MRtr9yKooXuLelUSYVwWHltnF2ja/9tiDP/ilzZvb8+/LYUUvH9y8POShJaQ==}
+  '@unmap/core@0.39.0':
+    resolution: {integrity: sha512-Jve6JIGh2dEPqptCb5VO5JPobgnxkP1aC9C9v7ckXMPfzRtmCcdXc4gvjyqj79jiSPhUsvr5kjPzhcvZAwMYzA==}
 
-  '@unmap/elevation@0.37.2':
-    resolution: {integrity: sha512-GZIJynnbucyU0qdGFY1mmZ6vyMGJVe5SfoWw5yZSJjY6c7127DnR9H5oPLLs16u9snIF5QCAPetYuOTSljKkpw==}
+  '@unmap/elevation@0.39.0':
+    resolution: {integrity: sha512-IJk/x9W8AygDuGIXbVG9omHGF/rjuz9Rs84G5wi9PXnfosjkVWng1p0ZZ4cvqTtPz3MxFrLusLqTM4l8R6Q65w==}
 
-  '@unmap/geocoding@0.37.2':
-    resolution: {integrity: sha512-cmL8E5sCYq0SCafPHqhj2UleTRmUQvGoLjfEX3IyvjbJPaeCRTDAIO+oFolLnEaBT7Znsp1Li3DFhKfcDL3+xg==}
+  '@unmap/geocoding@0.39.0':
+    resolution: {integrity: sha512-1H03g6qE1p/LDkIhHYaAIZ5Fk/JrKcfYGi2xwy+5hnetaV/ov4E73aewBd3OONTlb4MsChUxgGNM7DudZrGZBQ==}
 
-  '@unmap/maps@0.37.2':
-    resolution: {integrity: sha512-FIF8kyb84Hf9xyWNCPpVgm5KJULMrBMOCpS+QNXKNNtizRyg+lHtnx9l+sAskt/m7Rcyj55thVbRC4t2P7ipRQ==}
+  '@unmap/maps@0.39.0':
+    resolution: {integrity: sha512-Yv3c7aM5QoiADalobQjx4d0DBzY2o2MyY+cGwDyaIxKEUiMA3RlxptLJ9IU5ByUYG10mvCqL78UVIGjovgrrTw==}
     peerDependencies:
       '@maplibre/maplibre-gl-geocoder': ^1.9.0
       maplibre-gl: ^6.9.0
@@ -1403,11 +1403,11 @@ packages:
       '@maplibre/maplibre-gl-geocoder':
         optional: true
 
-  '@unmap/routing@0.37.2':
-    resolution: {integrity: sha512-US9XcXumTxzSZX03tmqG5ChVlhIVVa/8xGQi7aDOeHSzB13OiXhSv/Zy2VNlOSRdOT1uZ2M19eQFMUz8Bzm45w==}
+  '@unmap/routing@0.39.0':
+    resolution: {integrity: sha512-Tb/2M4ccK728xho0EeCv8Bg55b8U65RJzBpvvEE9aP9CecW5HgvuvQIxiv95pdq5YaBhKtjdzpJgYaZZDspKXQ==}
 
-  '@unmap/sdk@0.37.2':
-    resolution: {integrity: sha512-MPjYOp9W/n0isXw4HX++SPR2R2fuT8cmHktxM+kYy6EJj0B//gKAVW4tTV1J7FgvpeLQS7c+yi4RVVZvibOzrA==}
+  '@unmap/sdk@0.39.0':
+    resolution: {integrity: sha512-pBtEDYUSwJThJ0E9/bzhuXh1hTgqK1L2bPuN9ytJYfn4uoXaxdHrCyieFDsVZOnqrM4na0odLU7q5lkE/gtBmw==}
 
   '@unrs/resolver-binding-android-arm-eabi@1.12.2':
     resolution: {integrity: sha512-g5T90pqg1bo/7mytQx6F4iBNC0Wsh9cu+z9veDbFjc7HjpesJFWD7QMS0NGStXM075+7dJPPVvBbpZlnrdpi/w==}
@@ -5143,36 +5143,36 @@ snapshots:
       '@typescript-eslint/types': 8.62.1
       eslint-visitor-keys: 5.0.1
 
-  '@unmap/core@0.37.2': {}
+  '@unmap/core@0.39.0': {}
 
-  '@unmap/elevation@0.37.2':
+  '@unmap/elevation@0.39.0':
     dependencies:
-      '@unmap/core': 0.37.2
+      '@unmap/core': 0.39.0
 
-  '@unmap/geocoding@0.37.2':
+  '@unmap/geocoding@0.39.0':
     dependencies:
-      '@unmap/core': 0.37.2
+      '@unmap/core': 0.39.0
 
-  '@unmap/maps@0.37.2(maplibre-gl@6.13.0)':
+  '@unmap/maps@0.39.0(maplibre-gl@6.13.0)':
     dependencies:
       '@mapbox/vector-tile': 3.0.0
       '@types/geojson': 7946.0.16
-      '@unmap/core': 0.37.2
-      '@unmap/geocoding': 0.37.2
+      '@unmap/core': 0.39.0
+      '@unmap/geocoding': 0.39.0
       maplibre-gl: 6.13.0
       pbf: 5.1.2
 
-  '@unmap/routing@0.37.2':
+  '@unmap/routing@0.39.0':
     dependencies:
-      '@unmap/core': 0.37.2
+      '@unmap/core': 0.39.0
 
-  '@unmap/sdk@0.37.2':
+  '@unmap/sdk@0.39.0':
     dependencies:
-      '@unmap/core': 0.37.2
-      '@unmap/elevation': 0.37.2
-      '@unmap/geocoding': 0.37.2
-      '@unmap/maps': 0.37.2(maplibre-gl@6.13.0)
-      '@unmap/routing': 0.37.2
+      '@unmap/core': 0.39.0
+      '@unmap/elevation': 0.39.0
+      '@unmap/geocoding': 0.39.0
+      '@unmap/maps': 0.39.0(maplibre-gl@6.13.0)
+      '@unmap/routing': 0.39.0
       maplibre-gl: 6.13.0
     transitivePeerDependencies:
       - '@maplibre/maplibre-gl-geocoder'

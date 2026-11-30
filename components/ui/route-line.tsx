@@ -6,7 +6,8 @@
  * A theme casing under a line in your `--primary` (or the theme's route colour, per the Map's
  * accent). `active={false}` draws an alternative in `--muted-foreground`. `progress` (0 to 1)
  * draws the travelled part at full strength over a faded full line. `gradient` colours the line
- * by a value per point (grade, elevation, speed) on your `--chart-1`..`--chart-5`.
+ * by a value per point (grade, elevation, speed) on your `--chart-1`..`--chart-5`. `dashed` draws
+ * stretches of the line dashed, such as a ferry crossing taken from the route's steps.
  *
  * Sits below the map's labels unless you pass `beforeId`. Survives a style swap.
  *
@@ -34,6 +35,20 @@ const EARTH_RADIUS_METRES = 6_371_008.8;
 
 /** Layer metadata key marking a route-line layer as the selected route or an alternative. */
 const ROLE_KEY = "unmap:route-line";
+
+/**
+ * The route's casing colour: under the line, and the gaps of a dashed stretch. Mirrors
+ * `accentColor`: under accent="system" the --background token comes before the theme's casing
+ * colour; under accent="theme" the theme's casing colour comes first.
+ */
+function routeCasing(live: Parameters<typeof tokenColor>[0], casing: string | undefined): string {
+  const themedCasing = concrete(casing);
+  const systemCasing = () => tokenColor(live, "--background");
+  return (
+    (accentOf(hostOf(live)) === "system" ? systemCasing() ?? themedCasing : themedCasing ?? systemCasing()) ??
+    FALLBACK_CASING
+  );
+}
 
 type StyleWithLayers = { getStyle: () => { layers?: { id: string; metadata?: unknown }[] } | undefined };
 
@@ -75,6 +90,12 @@ export interface RouteLineProps {
   progress?: number;
   /** Colour the line by a value per coordinate. Ignored when `values` does not match `coordinates`. */
   gradient?: RouteGradient;
+  /**
+   * Stretches to draw dashed, as inclusive `[first, last]` indexes into `coordinates`: for a ferry
+   * crossing, pass `ferryStretches(route.steps).map((s) => s.range)` from route-steps. Shown once a `progress`
+   * draw-in reaches the end.
+   */
+  dashed?: [number, number][];
   /**
    * Insertion point. Default: below the labels, and for an alternative, below the lowest active
    * route too, so the selected route is never covered. `null`: on top.
@@ -181,6 +202,32 @@ function geometryId(geometry: object): number {
   return id;
 }
 
+// --- route-line helpers (kept identical across both lanes) ---
+/**
+ * The stretches of `coordinates` named by inclusive `[first, last]` index ranges, as the parts of
+ * a MultiLineString. Ranges are clamped to the line; one that leaves fewer than two points (a
+ * single point, or one wholly off the line) is dropped.
+ */
+export function dashedLines(
+  coordinates: [number, number][],
+  ranges: readonly (readonly [number, number])[] | undefined,
+): [number, number][][] {
+  const parts: [number, number][][] = [];
+  for (const [first, last] of ranges ?? []) {
+    const start = Math.max(0, Math.min(first, last));
+    const end = Math.min(coordinates.length - 1, Math.max(first, last));
+    if (end > start) parts.push(coordinates.slice(start, end + 1));
+  }
+  return parts;
+}
+
+/**
+ * The overlay's dash pattern, in line widths. The overlay paints the *gaps* (in the background
+ * colour), so this is 1 width of gap, then 1.6 widths of the line showing through.
+ */
+export const DASH_PATTERN: [number, number] = [1, 1.6];
+// --- end route-line helpers ---
+
 function lineFeature(coordinates: [number, number][]) {
   return {
     type: "Feature" as const,
@@ -199,6 +246,7 @@ export function RouteLine({
   active = true,
   progress,
   gradient,
+  dashed,
   beforeId,
   onClick,
 }: RouteLineProps) {
@@ -214,6 +262,21 @@ export function RouteLine({
   const progressData = useMemo(
     () => lineFeature(hasProgress ? sliceLine(coordinates, progress!) : []),
     [coordinates, hasProgress, progress],
+  );
+  // Hidden while a draw-in is still running, so the dashes do not appear ahead of the line.
+  const showDashes = !hasProgress || progress! >= 1;
+  const dashedKey = JSON.stringify(dashed ?? []);
+  const dashedData = useMemo(
+    () => ({
+      type: "Feature" as const,
+      properties: {},
+      geometry: {
+        type: "MultiLineString" as const,
+        coordinates: showDashes ? dashedLines(coordinates, dashed) : [],
+      },
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- dashedKey stands in for `dashed`
+    [coordinates, dashedKey, showDashes],
   );
   const metadata = { [ROLE_KEY]: active ? "active" : "alternative" };
   const insertBefore = beforeId !== undefined || active ? beforeId : belowActiveRoute;
@@ -247,14 +310,7 @@ export function RouteLine({
         : color ?? tokenColor(live, "--muted-foreground") ?? accentColor(live, undefined, theme?.color);
       const layers: LayerSpec[] = [];
       if (active && theme && (theme.casingWidth ?? 0) > 0) {
-        // Mirrors `accentColor`, but for the casing: under accent="system" the --background
-        // token comes before the theme's casing colour; under accent="theme" the theme's casing
-        // colour comes first.
-        const themedCasing = concrete(theme.casingColor);
-        const systemCasing = () => tokenColor(live, "--background");
-        const casingColor =
-          (accentOf(hostOf(live)) === "system" ? systemCasing() ?? themedCasing : themedCasing ?? systemCasing()) ??
-          FALLBACK_CASING;
+        const casingColor = routeCasing(live, theme.casingColor);
         layers.push({
           id: `${sourceId}-casing`,
           type: "line",
@@ -307,6 +363,39 @@ export function RouteLine({
             "line-color": accentColor(live, color, theme?.color),
             "line-width": width ?? theme?.width ?? 5,
             "line-opacity": opacity ?? theme?.opacity ?? 0.9,
+          },
+        } as LayerSpec,
+      ];
+    },
+  });
+
+  // The dashes are gaps in the casing colour laid over the line, so the route itself reads as
+  // dashed where it crosses water, whatever colour the line is.
+  useLayerSet({
+    mapId,
+    sourceId: `${sourceId}-dashed`,
+    data: dashedData,
+    beforeId: insertBefore,
+    // After the line and its travelled part, so the gaps sit on top of both.
+    // Whether there are stretches is in the key, so a mounted line that gains a crossing adds
+    // the layer, rather than only updating a source with no layer drawing it.
+    key: JSON.stringify([lineKey, useGradient, "dashed", (dashed?.length ?? 0) > 0]),
+    layers: (live) => {
+      if (!dashed || dashed.length === 0) return [];
+      const theme = themeMeta(live).route;
+      const lineWidth = Math.max(1, (width ?? theme?.width ?? 5) - (active ? 0 : 1));
+      return [
+        {
+          id: `${sourceId}-dashed-line`,
+          type: "line",
+          source: `${sourceId}-dashed`,
+          metadata,
+          layout: { "line-cap": "butt", "line-join": "round" },
+          paint: {
+            "line-color": routeCasing(live, theme?.casingColor),
+            // A pixel wider than the line, so no anti-aliased edge of the line shows through a gap.
+            "line-width": lineWidth + 1,
+            "line-dasharray": DASH_PATTERN,
           },
         } as LayerSpec,
       ];

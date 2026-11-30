@@ -7,7 +7,9 @@
  * `@unmap/routing`). Each row shows an icon for the maneuver, the instruction the API wrote (in the
  * language you asked it for), and the distance to the next step. Hover or focus a row and its
  * stretch of the route is drawn over the line, thicker, on top of the labels; click it or press
- * Enter and the map frames that stretch. `onSelect` hands you the step and its index.
+ * Enter and the map frames that stretch. `onSelect` hands you the step and its index. A ferry
+ * crossing gets a "Ferry · 12 min" tag; `ferryStretches(steps)` gives its stretch of the line, to
+ * draw it dashed with a route line's `dashed`.
  *
  * Written directions only: there is no voice. Built on your shadcn Button. Copied into your
  * project by `npx shadcn add`. Edit freely.
@@ -162,6 +164,39 @@ export function stepBounds(
     [Math.max(...lngs), Math.max(...lats)],
   ];
 }
+/** A ferry crossing on a route: the stretch of its line, and how long the crossing takes. */
+export interface FerryStretch {
+  /** Inclusive `[first, last]` indexes into the route's `geometry.coordinates`. */
+  range: [number, number];
+  durationSeconds: number;
+  distanceMeters: number;
+  /** Where the crossing starts, as [longitude, latitude]. */
+  location: Position;
+}
+
+/**
+ * Every ferry crossing on a route, from steps requested with `steps: true`. Pass the ranges to a
+ * route line's `dashed` to draw the crossings dashed. Empty when the route takes no ferry.
+ */
+export function ferryStretches(
+  steps: readonly Pick<RouteStep, "type" | "geometryRange" | "durationSeconds" | "distanceMeters" | "location">[] | undefined,
+): FerryStretch[] {
+  return (steps ?? [])
+    .filter((step) => step.type === "ferry" && step.geometryRange[1] > step.geometryRange[0])
+    .map((step) => ({
+      range: [step.geometryRange[0], step.geometryRange[1]],
+      durationSeconds: step.durationSeconds,
+      distanceMeters: step.distanceMeters,
+      location: step.location,
+    }));
+}
+
+/** The label on a ferry step: "Ferry · 12 min", or "Traversier · 12 min" in French. */
+export function ferryLabel(durationSeconds: number, lang: "en" | "fr"): string {
+  const name = lang === "fr" ? "Traversier" : "Ferry";
+  const minutes = Math.max(1, Math.round(durationSeconds / 60));
+  return durationSeconds > 0 ? `${name} · ${minutes} min` : name;
+}
 // --- end route-steps helpers ---
 
 const ICONS: Record<StepIconName, LucideIcon> = {
@@ -232,6 +267,7 @@ export function RouteSteps({ steps, coordinates, mapId, lang = "en", highlightCo
         {steps.map((step, index) => {
           const Icon = ICONS[stepIconName(step)];
           const distance = formatStepDistance(step.distanceMeters, lang);
+          const ferry = step.type === "ferry";
           return (
             <li key={index}>
               <Button
@@ -245,8 +281,19 @@ export function RouteSteps({ steps, coordinates, mapId, lang = "en", highlightCo
                 onBlur={() => setFocused(null)}
                 onClick={() => select(index)}
               >
-                <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                <Icon
+                  aria-hidden="true"
+                  className={cn("mt-0.5 size-4 shrink-0", ferry ? "text-primary" : "text-muted-foreground")}
+                />
                 <span className="flex min-w-0 flex-col gap-0.5">
+                  {ferry ? (
+                    <span
+                      className="w-fit rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary"
+                      data-unmap-ferry=""
+                    >
+                      {ferryLabel(step.durationSeconds, lang)}
+                    </span>
+                  ) : null}
                   <span className="text-sm">{step.instruction}</span>
                   {distance ? <span className="text-xs text-muted-foreground">{distance}</span> : null}
                 </span>
