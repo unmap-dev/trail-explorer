@@ -1,5 +1,16 @@
 # @unmap/app-trail-explorer
 
+## 0.0.29
+
+### Patch Changes
+
+- Updated dependencies [325850b]
+  - @unmap/sdk@0.40.1
+  - @unmap/routing@0.40.1
+  - @unmap/maps@0.40.1
+  - @unmap/geocoding@0.40.1
+  - @unmap/elevation@0.40.1
+
 ## 0.0.28
 
 ### Patch Changes
